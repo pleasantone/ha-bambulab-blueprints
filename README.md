@@ -84,8 +84,9 @@ of these exist. This one is paranoid about killing the printer at the wrong time
 - It warns you, waits (2 min default), then **checks everything again** before cutting power.
   If you started a print during the warning, it cancels instead of killing it in prepare.
 - Give it your AMS drying sensors and it won't cut power while any of them is drying, or
-  reporting unknown. Include the AMS units that have their own power supply. They still need
-  the printer on to dry.
+  reporting unknown or unavailable. Include the AMS units that have their own power supply.
+  They still need the printer on to dry. Taking an AMS off doesn't block power-down: the
+  integration deletes its sensors, and a sensor that doesn't exist counts as not drying.
 - Optional `input_boolean` kill switch.
 - Optional mode `input_select`: **When print ends** (off 10 min after a print finishes or
   fails, plus the warning), **After idle time**, or **Stay on**. Nice on a dashboard. Point

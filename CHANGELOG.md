@@ -27,5 +27,8 @@
   heater off by itself if HA stops, this automation is turned off, or any automation listed
   under "Only while these are on" is turned off. Off by default; existing automations behave
   as before.
+- Auto power-down: taking an AMS off no longer blocks power-down for good. The integration
+  deletes a removed AMS's sensors, and a drying sensor that doesn't exist used to count as
+  drying. It now counts as not drying; on, unknown and unavailable still block.
 - Minimum Home Assistant version is 2025.4.
 - README and PATTERNS.md.

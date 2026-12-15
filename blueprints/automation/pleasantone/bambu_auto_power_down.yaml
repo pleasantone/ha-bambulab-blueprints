@@ -38,7 +38,9 @@ blueprint:
     sensor never counts as idle.
 
     - **AMS drying?** Give it the drying binary sensors and it won't cut power while any of them
-    is on, or unknown. It checks both before the warning and after it.
+    is on, unknown or unavailable. It checks both before the warning and after it. A sensor that
+    doesn't exist doesn't block it: the integration deletes an AMS's sensors when you take the
+    AMS off, e.g. to print from the external spool.
 
     - **Optional kill switch**: an `input_boolean` that has to be on for power-down to happen.
     Works alongside the mode; both have to allow it.
@@ -88,8 +90,8 @@ blueprint:
           name: AMS drying sensors (optional)
           description: >
             Every AMS drying binary sensor on this printer. Power-down only happens while all of
-            them are `off`. Include the AMS units with their own power supply too: they still
-            need the printer on to dry.
+            them are `off`, or don't exist (an AMS that has been taken off). Include the AMS
+            units with their own power supply too: they still need the printer on to dry.
           default: []
           selector:
             entity:
@@ -375,7 +377,7 @@ actions:
     value_template: "{{ not toggle_entity or is_state(toggle_entity, 'on') }}"
   - alias: No AMS drying (unknown/unavailable also blocks)
     condition: template
-    value_template: "{{ drying | reject('is_state', 'off') | list | count == 0 }}"
+    value_template: "{{ drying | select('is_state', ['on', 'unknown', 'unavailable']) | list | count == 0 }}"
 
   - alias: "Guard: power unreadable - notify, never silently skip"
     if:
@@ -419,7 +421,7 @@ actions:
       - condition: or
         conditions:
           - condition: template
-            value_template: "{{ drying | reject('is_state', 'off') | list | count > 0 }}"
+            value_template: "{{ drying | select('is_state', ['on', 'unknown', 'unavailable']) | list | count > 0 }}"
           - condition: template
             value_template: "{{ not is_state(stage_entity, 'idle') }}"
           - condition: template
@@ -439,7 +441,7 @@ actions:
             Auto power-down was switched off during the warning. Left it on.
             {%- else -%}
             The printer became active during the warning (stage '{{ states(stage_entity) }}',
-            {{ states(power_entity) }} W{{ ', AMS drying' if drying | reject('is_state', 'off')
+            {{ states(power_entity) }} W{{ ', AMS drying' if drying | select('is_state', ['on', 'unknown', 'unavailable'])
             | list | count > 0 else '' }}). Left it on.
             {%- endif %}
       - choose: []
