@@ -27,6 +27,9 @@
   heater off by itself if HA stops, this automation is turned off, or any automation listed
   under "Only while these are on" is turned off. Off by default; existing automations behave
   as before.
+- Low filament warning: a tray sensor without a device (an AMS taken off, which removes its
+  device) no longer stops the whole check with "Must provide a device or entity ID". That tray
+  is skipped and the other spools are still checked.
 - Auto power-down: taking an AMS off no longer blocks power-down for good. The integration
   deletes a removed AMS's sensors, and a drying sensor that doesn't exist used to count as
   drying. It now counts as not drying; on, unknown and unavailable still block.

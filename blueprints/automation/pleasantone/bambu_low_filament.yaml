@@ -240,7 +240,8 @@ actions:
         {%- set left = (1 - progress / 100) if 0 <= progress < 100 else 1 -%}
         {%- set ns = namespace(out=[]) -%}
         {%- for e in ([trigger.entity_id] if trigger.id == 'dropped' else trays) -%}
-          {%- set m = (device_attr(device_id(e), 'name') or '') | regex_findall('_AMS_([0-9]+)$') -%}
+          {%- set dev = device_id(e) -%}
+          {%- set m = ((device_attr(dev, 'name') if dev else '') or '') | regex_findall('_AMS_([0-9]+)$') -%}
           {%- set slot = state_attr(e, 'slot') | int(0) -%}
           {%- if m and slot > 0 and state_attr(e, 'remain_enabled') != false -%}
             {%- set n = m[0] | int -%}
